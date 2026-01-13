@@ -1,0 +1,8 @@
+{
+  "python.envFile": "api_autotest/api_tests/.env.preprod",
+  "python.testing.pytestArgs": [
+    "tests",
+    "-v",
+    "-s"
+  ]
+}
