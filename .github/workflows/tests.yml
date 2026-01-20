@@ -1,17 +1,16 @@
-name: Pytest + Test IT
+name: Run autotests from Test IT
+
 on:
-  push:
-    branches: [ "main", "develop","master" ]
-  pull_request:
   workflow_dispatch:
     inputs:
       test_run_name:
         description: "Test Run name from Test IT"
-        required: false 
+        required: false
+        default: "GitHub Triggered Run"
 
 jobs:
   tests:
-    runs-on: windows-latest   # или ubuntu-latest
+    runs-on: windows-latest   # Windows 10
 
     steps:
       - name: Checkout repository
@@ -22,9 +21,12 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install dependencies
+      - name: Upgrade pip
         run: |
           python -m pip install --upgrade pip
+
+      - name: Install dependencies
+        run: |
           pip install -r requirements.txt
 
       - name: Run pytest (JUnit XML)
@@ -32,14 +34,15 @@ jobs:
           pytest --junitxml=reports/report.xml
 
       - name: Import results to Test IT
-        if: always()   # выполнится даже если тесты упали
+        if: always()
+        shell: pwsh
         run: |
-          testit results import \
-            --url https://team-42dr.testit.software/ \
-            -t ${{ secrets.TESTIT_TOKEN }} \
-            -pi ${{ secrets.TESTIT_PROJECT_ID }} \
-            -ci ${{ secrets.TESTIT_CONFIGURATION_ID }} \
-            -tn "GitHub CI" \
-            -r reports/report.xml \
-            -s . \
+          testit results import `
+            --url https://team-42dr.testit.software/ `
+            -t ${{ secrets.TESTIT_TOKEN }} `
+            -pi ${{ secrets.TESTIT_PROJECT_ID }} `
+            -ci ${{ secrets.TESTIT_CONFIGURATION_ID }} `
+            -tn "${{ github.event.inputs.test_run_name }}" `
+            -r reports/report.xml `
+            -s . `
             -ns testit_cli
