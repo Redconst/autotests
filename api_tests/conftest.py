@@ -7,6 +7,7 @@ from negative_tests.api_requests.resource import Resource
 from requests_toolbelt.utils import dump
 import yadisk
 from datetime import datetime
+import subprocess
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -261,6 +262,19 @@ def upload_to_yandex_disk(file_path, remote_folder, token):
 def pytest_sessionfinish(session):
     print("ну  че  народ погнали  нахуй")
     yield
+    cmd = [
+        "testit", "results", "import",
+        "--url", "https://team-42dr.testit.software/",
+        "-t", "WmJVYUxpcHR5Z2hqYkdIamVR",
+        "-pi", "019b4a67-7f26-7596-ab6c-8ba46e94b2bb",
+        "-ci", "019b4a67-7f5f-722d-a4f4-4519cb8cf357",
+        "-tn", "Test",
+        "-r", "reports/report.xml",
+        "-s", ".",
+        "-ns", "testit_cli",
+    ]
+
+    subprocess.run(cmd, check=False)
 
     token = YANDEX_DISK_TOKEN
     path = REMOTE_REPORT_FOLDER
