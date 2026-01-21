@@ -1,16 +1,12 @@
 name: Run autotests from Test IT
 
 on:
-  workflow_dispatch:
-    inputs:
-      test_run_name:
-        description: "Test Run name from Test IT"
-        required: false
-        default: "GitHub Triggered Run"
+  repository_dispatch:
+    types: [testit_trigger]
 
 jobs:
   tests:
-    runs-on: windows-latest   # Windows 10
+    runs-on: windows-latest
 
     steps:
       - name: Checkout repository
@@ -22,16 +18,13 @@ jobs:
           python-version: "3.13"
 
       - name: Upgrade pip
-        run: |
-          python -m pip install --upgrade pip
+        run: python -m pip install --upgrade pip
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Run pytest (JUnit XML)
-        run: |
-          pytest --junitxml=reports/report.xml
+        run: pytest --junitxml=reports/report.xml
 
       - name: Import results to Test IT
         if: always()
@@ -42,7 +35,7 @@ jobs:
             -t ${{ secrets.TESTIT_TOKEN }} `
             -pi ${{ secrets.TESTIT_PROJECT_ID }} `
             -ci ${{ secrets.TESTIT_CONFIGURATION_ID }} `
-            -tn "${{ github.event.inputs.test_run_name }}" `
+            -tn "${{ github.event.client_payload.test_run_name || 'GitHub Triggered Run' }}" `
             -r reports/report.xml `
             -s . `
             -ns testit_cli
