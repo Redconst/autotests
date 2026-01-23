@@ -34,37 +34,40 @@ mirror = "kostuauserflowmirror.s-k-test.ru"
 #    load_dotenv('api_tests\.env.preprod')
 
 
-load_dotenv("api_tests\.env.preprod")
-
-
 @pytest.fixture(scope="session")
 def iam_url():
-    return os.getenv("iam_url")
+    return os.getenv("IAM_URL")
 
 
 @pytest.fixture(scope="session")
 def host():
-    return os.getenv("base_url")
+    return os.getenv("BASE_URL")
 
 
 @pytest.fixture(scope="session")
 def login():
-    return {"login": os.getenv("user_login"), "password": os.getenv("user_password")}
+    return {
+        "login": os.getenv("USER_LOGIN"),
+        "password": os.getenv("USER_PASSWORD"),
+    }
 
 
 @pytest.fixture(scope="session")
 def admin_host():
-    return os.getenv("admin_url")
+    return os.getenv("ADMIN_URL")
 
 
 @pytest.fixture(scope="session")
 def admin_user():
-    return [os.getenv("admin_user_login"), os.getenv("admin_user_password")]
+    return [
+        os.getenv("ADMIN_USER_LOGIN"),
+        os.getenv("ADMIN_USER_PASSWORD"),
+    ]
 
 
 @pytest.fixture(scope="session")
 def frontend_host():
-    return os.getenv("frontend_url")
+    return os.getenv("FRONTEND_URL")
 
 
 @pytest.fixture(scope="session")
@@ -84,44 +87,44 @@ def sert():
 
 @pytest.fixture(scope="session")
 def stable_res_id():
-    return os.getenv("stable_res_id")
+    return os.getenv("STABLE_RES_ID")
 
 
 @pytest.fixture(scope="session")
 def stable_dom_id():
-    return os.getenv("stable_dom_id")
+    return os.getenv("STABLE_DOM_ID")
 
 
 @pytest.fixture(scope="session")
 def do_not_touch_resource():
-    return os.getenv("do_not_touch_resource")
+    return os.getenv("DO_NOT_TOUCH_RESOURCE")
 
 
 @pytest.fixture(scope="session")
 def allowed_subnets():
-    return os.getenv("allowed_subnets")
+    return os.getenv("ALLOWED_SUBNETS")
 
 
 @pytest.fixture(scope="session")
 def admin_user_uuid():
-    return os.getenv("admin_user_uuid")
+    return os.getenv("ADMIN_USER_UUID")
 
 
 @pytest.fixture(scope="session")
 def common_user_uuid():
-    return os.getenv("admin_user_uuid")
+    return os.getenv("COMMON_USER_UUID")
 
 
 @pytest.fixture()
-def side_token(iam=os.getenv("iam_url")):
+def side_token(iam=os.getenv("IAM_URL")):
     response = requests.post(
         iam + "/api/login/oauth/access_token",
         {},
         {
             "grant_type": "password",
             "client_id": "SolarCloud",
-            "username": os.getenv("side_user_login"),
-            "password": os.getenv("side_user_password"),
+            "username": os.getenv("SIDE_USER_LOGIN"),
+            "password": os.getenv("SIDE_USER_PASSWORD"),
         },
     )
 
@@ -135,15 +138,15 @@ def side_token(iam=os.getenv("iam_url")):
 
 
 @pytest.fixture(scope="session")
-def common_token(iam=os.getenv("iam_url")):
+def common_token(iam=os.getenv("IAM_URL")):
     response = requests.post(
         iam + "/api/login/oauth/access_token",
         {},
         {
             "grant_type": "password",
             "client_id": "SolarCloud",
-            "username": os.getenv("user_login"),
-            "password": os.getenv("user_password"),
+            "username": os.getenv("USER_LOGIN"),
+            "password": os.getenv("USER_PASSWORD"),
         },
     )
 
@@ -220,47 +223,13 @@ def create_resource(host, common_token,do_not_touch_resource):
 
     return resource_id
 
-
-# тут начинается уйхета
-# --- Настройки Яндекс.Диска ---
-YANDEX_DISK_TOKEN = "y0__xDos77eAxjc0Tsg7pP3mRUw9rjV5AdT84YVCTHpQRVwF9Y_66Jq6LGSUA"  # Замените на ваш токен
-REMOTE_REPORT_FOLDER = "/reports/"  # Папка на Яндекс.Диске
-
 # Глобальная переменная для хранения пути к локальному отчету
 local_report_path = "C:/Users/redconst/PycharmProjects/AutoTests/reports/report.html"
-
-
-def upload_to_yandex_disk(file_path, remote_folder, token):
-    """Загружает файл на Яндекс.Диск."""
-    try:
-        y = yadisk.YaDisk(token=token)
-
-        # Проверяем токен
-        if not y.check_token():
-            print("Ошибка: Неверный или просроченный токен Яндекс.Диска.")
-            return
-
-        # Создаем удаленную папку, если ее нет
-        if not y.exists(remote_folder):
-            y.mkdir(remote_folder)
-
-        # Определяем полный удаленный путь файла
-        remote_file_path = os.path.join(
-            remote_folder, os.path.basename(file_path)
-        ).replace("\\", "/")
-
-        # Загружаем файл с перезаписью, если существует
-        y.upload(file_path, remote_file_path, overwrite=True)
-        print(f"\nОтчет успешно загружен на Яндекс.Диск: {remote_file_path}")
-
-    except Exception as e:
-        print(f"\nОшибка при загрузке на Яндекс.Диск: {e}")
 
 
 #@pytest.fixture(scope="session", autouse=True)
 @pytest.hookimpl(hookwrapper=True)
 def pytest_sessionfinish(session):
-    print("ну  че  народ погнали  нахуй")
     yield
     cmd = [
         "testit", "results", "import",
@@ -275,35 +244,3 @@ def pytest_sessionfinish(session):
     ]
 
     subprocess.run(cmd, check=False)
-
-    token = YANDEX_DISK_TOKEN
-    path = REMOTE_REPORT_FOLDER
-    name = f"report{
-        datetime.strftime(
-            datetime.fromisoformat(str(datetime.now())), '%Y-%m-%d_%H:%M:%S'
-        )
-    }"
-
-    url = f"https://cloud-api.yandex.net/v1/disk/resources?path={path}"
-    headers = {
-        "Authorization": f"OAuth {token}",
-        "Content-Type": "application/json",
-    }
-    params = {"name": name}
-
-    # закомментить  чтобы  отрубить создание  папки
-    response = requests.put(url, headers=headers, params=params)
-
-    if response.status_code == 201:
-        print("Папка успешно создана!")
-    else:
-        print(f"Ошибка при создании папки: {response.status_code} - {response.text}")
-    # закомментить  чтобы  отрубить  отправку отчета
-    print("Тестирование завершено! ебанный  рроооооооот")
-
-
-    if local_report_path and os.path.exists(local_report_path):
-
-        upload_to_yandex_disk(
-            local_report_path, REMOTE_REPORT_FOLDER + name, YANDEX_DISK_TOKEN
-        )
