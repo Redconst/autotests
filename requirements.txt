@@ -1,0 +1,16 @@
+pytest==8.4.2
+requests==2.32.5
+
+pytest-html==4.1.1
+pytest-metadata==3.1.1
+pytest-env==1.1.5
+
+python-dotenv==1.1.1
+tqdm==4.67.1
+validators==0.35.0
+
+testit==0.1.0
+testit-api-client==7.2.0
+testit-cli==2.7.3
+
+ruff==0.14.4
