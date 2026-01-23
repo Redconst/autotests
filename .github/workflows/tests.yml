@@ -22,9 +22,6 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
-      
-      - name: Install testit
-        run: pip install testit
 
       - name: Run pytest (JUnit XML)
         run: pytest --junitxml=reports/report.xml
