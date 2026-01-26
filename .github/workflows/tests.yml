@@ -4,9 +4,21 @@ on:
   repository_dispatch:
     types: [testit_trigger]
 
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: stage
+        type: choice
+        options:
+          - stage
+          - prod
+
 jobs:
   tests:
     runs-on: windows-latest
+    environment: ${{ inputs.environment || 'stage' }}
 
     steps:
       - name: Checkout repository
@@ -24,11 +36,11 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run pytest (JUnit XML)
-        run: pytest \
-          --junitxml=reports/report.xml\
-          --html=reports/report.html\
-          --self-contained-html
-          
+        run: |
+          pytest `
+            --junitxml=reports/report.xml `
+            --html=reports/report.html `
+            --self-contained-html
 
       - name: Import results to Test IT
         if: always()
