@@ -1,4 +1,4 @@
-from api_autotest.api_tests.negative_tests.api_requests.request_main import (
+from negative_tests.api_requests.request_main import (
     Requests_main,
 )
 
