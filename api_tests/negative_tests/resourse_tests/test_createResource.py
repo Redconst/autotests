@@ -186,7 +186,7 @@ def test_createResourseWithTokens(host, token, status_code, expected_result):
             400,
             "Domains already exists: "
             + "{'"
-            + os.getenv("do_not_touch_resource")
+            + os.getenv("DO_NOT_TOUCH_RESOURCE")
             + "'}",
             "detail",
         ),  # один из доменов не существует
@@ -210,9 +210,9 @@ def test_createResourseWithTokens(host, token, status_code, expected_result):
         ),  # оба домена не существуют и одинаковые
         (
             "auto_test_resource",
-            [{"url": f"1{os.getenv('do_not_touch_resource')}"}],
+            [{"url": f"1{os.getenv('DO_NOT_TOUCH_RESOURCE')}"}],
             "auto_test_resource",
-            [{"url": f"2{os.getenv('do_not_touch_resource')}"}],
+            [{"url": f"2{os.getenv('DO_NOT_TOUCH_RESOURCE')}"}],
             201,
             "",
             "detail",
@@ -296,3 +296,4 @@ def test_createLotsResourse(
         resourse = Resource(host, common_token["access_token"], resource_id=id_2)
         response = resourse.DeleteResource()
         assert response.status_code == 204
+
