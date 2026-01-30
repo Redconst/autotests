@@ -86,7 +86,7 @@ import os
         ),  # несуществующий домен
         (
             "auto_test_resource",
-            [{"url": "sdf3.com"}, {"url": f"1{os.getenv('do_not_touch_resource')}"}],
+            [{"url": "sdf3.com"}, {"url": f"1{os.getenv('DO_NOT_TOUCH_RESOURCE')}"}],
             400,
             "url: sdf3.com not configured on public DNS servers",
             "detail",
@@ -296,4 +296,5 @@ def test_createLotsResourse(
         resourse = Resource(host, common_token["access_token"], resource_id=id_2)
         response = resourse.DeleteResource()
         assert response.status_code == 204
+
 
