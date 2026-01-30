@@ -1,0 +1,31 @@
+from negative_tests.api_requests.request_main import (
+    Requests_main,
+)
+
+
+class Ssl(Requests_main):
+    url = "/api/protection/v1/"
+
+    def __init__(self, host, access_token, *, resource_id, domain_id=None):
+        self.host = host
+        self.access_token = access_token
+        self.resource_id = resource_id
+        self.domain_id = domain_id
+        print("Создание объекта origins")
+
+    def PostCreateSsl(self, *, url=url, body=None, params=None):
+        return self.Post(
+            self.host,
+            f"{url}{str(self.resource_id)}/ssl/",
+            body=body,
+            params=params,
+            token=self.access_token,
+        )
+
+    def DeleteSsl(self, *, url=url, params=None):
+        return self.Delete(
+            self.host,
+            f"{url}{str(self.resource_id)}/ssl/{str(self.domain_id)}",
+            params=params,
+            token=self.access_token,
+        )
