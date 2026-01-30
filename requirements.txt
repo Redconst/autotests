@@ -18,3 +18,4 @@ testit-cli==2.7.3
 ruff==0.14.4
 
 yadisk==3.4.0
+beautifulsoup4==4.14.2
