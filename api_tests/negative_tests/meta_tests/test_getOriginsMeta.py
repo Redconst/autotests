@@ -3,10 +3,10 @@ import pytest
 from requests_toolbelt.utils import dump
 import requests
 from negative_tests.constants import COMMON_USER as common_user
-from positive_tests.countries import (
+from negative_tests.countries import (
     CONTRIES_LIST as countries_list,
 )
-from positive_tests.countries import (
+from negative_tests.countries import (
     CONTRIES_LIST_RU as countries_list_ru,
 )
 from negative_tests.api_requests.resource import Resource
@@ -85,3 +85,4 @@ def test_getOriginsMetaWithTokens(host, token, status_code, expected_result):
     response = meta.GetOrigins()
     assert response.status_code == status_code
     assert response.json()["detail"] == expected_result
+
