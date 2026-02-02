@@ -183,11 +183,7 @@ def test_createResourseWithTokens(host, token, status_code, expected_result):
             [{"url": "sdf3.com"}],
             "auto_test_resource",
             [{"url": "autoresource.s-k-test.ru"}],
-            400,
-            "Domains already exists: "
-            + "{'"
-            + os.getenv("DO_NOT_TOUCH_RESOURCE")
-            + "'}",
+            400,f"Domains already exists: {os.getenv("DO_NOT_TOUCH_RESOURCE")}",
             "detail",
         ),  # один из доменов не существует
         (
@@ -296,5 +292,6 @@ def test_createLotsResourse(
         resourse = Resource(host, common_token["access_token"], resource_id=id_2)
         response = resourse.DeleteResource()
         assert response.status_code == 204
+
 
 
