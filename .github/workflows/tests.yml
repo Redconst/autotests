@@ -18,7 +18,7 @@ on:
 jobs:
   tests:
     runs-on: windows-latest
-    environment: environment: ${{ github.event.inputs.environment || github.event.client_payload.environment || 'stage' }}
+    environment: ${{ github.event.inputs.environment || github.event.client_payload.environment || 'stage' }}
 
     steps:
       - name: Checkout repository
