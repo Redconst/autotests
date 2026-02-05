@@ -40,6 +40,11 @@ jobs:
           echo "inputs env = ${{ github.event.inputs.environment }}"
           echo "payload env = ${{ github.event.client_payload.environment }}"
 
+      - name: Dump env names only
+        run: |
+          echo "IAM_URL exists: ${{ env.IAM_URL != '' }}"
+          echo "BASE_URL exists: ${{ env.BASE_URL != '' }}"
+
       - name: Run pytest (JUnit XML)
         run: |
           pytest `
