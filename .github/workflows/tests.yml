@@ -18,8 +18,30 @@ on:
 jobs:
   tests:
     runs-on: windows-latest
-    environment: ${{ github.event.inputs.environment }}
+    environment: ${{ github.event.inputs.environment || github.event.client_payload.environment || 'stage' }}
+    env:
+      ADMIN_URL: ${{ secrets.ADMIN_URL }}
+      ADMIN_USER_LOGIN: ${{ secrets.ADMIN_USER_LOGIN }}
+      ADMIN_USER_PASSWORD: ${{ secrets.ADMIN_USER_PASSWORD }}
+      ADMIN_USER_UUID: ${{ secrets.ADMIN_USER_UUID }}
 
+      ALLOWED_SUBNETS: ${{ secrets.ALLOWED_SUBNETS }}
+
+      BASE_URL: ${{ secrets.BASE_URL }}
+      FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+      IAM_URL: ${{ secrets.IAM_URL }}
+
+      COMMON_USER_UUID: ${{ secrets.COMMON_USER_UUID }}
+      USER_LOGIN: ${{ secrets.USER_LOGIN }}
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+
+      SIDE_USER_LOGIN: ${{ secrets.SIDE_USER_LOGIN }}
+      SIDE_USER_PASSWORD: ${{ secrets.SIDE_USER_PASSWORD }}
+
+      STABLE_DOM_ID: ${{ secrets.STABLE_DOM_ID }}
+      STABLE_RES_ID: ${{ secrets.STABLE_RES_ID }}
+
+      DO_NOT_TOUCH_RESOURCE: ${{ secrets.DO_NOT_TOUCH_RESOURCE }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
