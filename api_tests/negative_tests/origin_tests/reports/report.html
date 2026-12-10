@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">report.html</h1>
+    <p>Report generated on 03-Jun-2026 at 16:37:41 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.1.1</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</th>
+        </tr>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left"><</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">></div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">76 tests took 00:02:27.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled/>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" />
+            <span class="passed">73 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled/>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" />
+            <span class="xfailed">3 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled/>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled/>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled/>
+            <span class="rerun">0 Reruns</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  </body>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.13.7&#34;, &#34;Platform&#34;: &#34;Windows-10-10.0.19045-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;8.4.2&#34;, &#34;pluggy&#34;: &#34;1.6.0&#34;}, &#34;Plugins&#34;: {&#34;base-url&#34;: &#34;2.1.0&#34;, &#34;env&#34;: &#34;1.1.5&#34;, &#34;html&#34;: &#34;4.1.1&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;, &#34;playwright&#34;: &#34;0.8.0&#34;, &#34;rerunfailures&#34;: &#34;16.1&#34;, &#34;xdist&#34;: &#34;3.8.0&#34;}, &#34;Base URL&#34;: &#34;&#34;}, &#34;tests&#34;: {&#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\nhost = &amp;#x27;https://api.p.rtsl.onl&amp;#x27;\ncommon_token = {&amp;#x27;access_token&amp;#x27;: &amp;#x27;eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpb...qMKBIovdwtMd9YaKISS9kim8aLwhUTNW_lv_2ljCoKg61wHfV-Zie_pORVhkA&amp;#x27;, &amp;#x27;token_type&amp;#x27;: &amp;#x27;Bearer&amp;#x27;, &amp;#x27;expires_in&amp;#x27;: 900, &amp;#x27;scope&amp;#x27;: &amp;#x27;&amp;#x27;}\nresource_id = &amp;#x27;&amp;#x27;, status_code = 400\nexpected_result = &amp;#x27;Input should be a valid integer, unable to parse string as an integer&amp;#x27;\nresponse_place = &amp;#x27;detail&amp;#x27;\n\n    @pytest.mark.parametrize(&amp;quot;common_token&amp;quot;, [common_user], indirect=True)\n    @pytest.mark.parametrize(\n        &amp;quot;resource_id,status_code,expected_result,response_place&amp;quot;,\n        [\n            pytest.param(&amp;quot;&amp;quot;, 400, &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;, &amp;quot;detail&amp;quot; ,marks=pytest.mark.xfail(reason=&amp;quot;\u0441\u0442\u0440\u0430\u043d\u043d\u044b\u0439 \u0440\u0435\u0434\u0438\u0440\u0435\u043a\u0442&amp;quot;)),\n            (\n                &amp;quot;sdf&amp;quot;,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (\n                None,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (9999999, 404, &amp;quot;Resource not found&amp;quot;, &amp;quot;detail&amp;quot;),  # ????\n            (\n                9999999999999999999999999999999999999999999999999999999999999999999999999999999999,\n                400,\n                &amp;quot;Undefined error occurred.&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (\n                123.2,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (0, 404, &amp;quot;Resource not found&amp;quot;, &amp;quot;detail&amp;quot;),\n        ],\n    )\n    def test_createOriginsResourceNegative(\n        host, common_token, resource_id, status_code, expected_result, response_place\n    ):\n        origin = Origin(host, common_token[&amp;quot;access_token&amp;quot;], resource_id=resource_id)\n        response = origin.PostCreateOrigins(\n            body=[\n                {\n                    &amp;quot;data&amp;quot;: &amp;quot;103.12.148.105&amp;quot;,\n                    &amp;quot;mode&amp;quot;: &amp;quot;primary&amp;quot;,\n                    &amp;quot;weight&amp;quot;: 50,\n                    &amp;quot;max_fails&amp;quot;: 0,\n                    &amp;quot;fail_timeout&amp;quot;: 10,\n                    &amp;quot;target_port&amp;quot;: 443,\n                }\n            ]\n        )\n&amp;gt;       origin.Check(response, status_code, expected_result)\n\ntest_createOrigins.py:66: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = &amp;lt;api_autotest.api_tests.negative_tests.api_requests.origins.Origin object at 0x000002348756AE40&amp;gt;\nresponse = &amp;lt;Response [401]&amp;gt;, expected_code = 400\nexpected_response = &amp;#x27;Input should be a valid integer, unable to parse string as an integer&amp;#x27;\n\n    def Check(self, response, expected_code, expected_response ):\n    \n&amp;gt;       assert response.status_code == expected_code, (\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                &amp;quot;\u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u0441\u0442\u0430\u0442\u0443\u0441 \u043a\u043e\u0434\u0435, \u043f\u0440\u0438\u0448\u043b\u043e - &amp;quot;\n                + str(response.status_code)\n                + str(dump.dump_all(response).decode(&amp;quot;utf-8&amp;quot;))\n                + &amp;quot; \u043e\u0436\u0438\u0434\u0430\u043b\u043e\u0441\u044c -&amp;quot;\n                + str(expected_code)\n        )\nE       AssertionError: \u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u0441\u0442\u0430\u0442\u0443\u0441 \u043a\u043e\u0434\u0435, \u043f\u0440\u0438\u0448\u043b\u043e - 401&amp;lt; POST /api/protection/v1//origins/ HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Authorization: Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiY2xpZW50VHlwZSI6Im5vcm1hbC11c2VyIiwiY2xpZW50X2lkIjoiU29sYXJDbG91ZCIsImVtYWlsIjoidGVzdC11c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzgwNDg3NDA3LCJmaXJzdE5hbWUiOiIiLCJoYXNGcmVlVGFyaWZmIjpmYWxzZSwiaWF0IjoxNzgwNDg2NTA3LCJpZCI6IjgzZWY1NTdiLTI3YzktNDA0OS04NTU4LTk1YjFkMGRmMTcwZiIsImlzQWRtaW4iOmZhbHNlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjpmYWxzZSwiaXNNYWluT3JnYW5pemF0aW9uIjp0cnVlLCJpc1VzZXJUeXBlQWNjZXB0ZWQiOnRydWUsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi83ZGE2MmQxYS1jMzk1LTRjODctYWZjNC0wNDQyZTI4Mzg4OWEiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc4MDQ4NjUwNywibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnsiQW50aUREb1MiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9LCJCb3RTaGllbGQiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9LCJXQUYiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9fSwic3ViIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwidGFnIjoiIiwidGFyaWZmUGxhblR5cGUiOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.IEE_eAm-1ZUU1INSc375shkBbaGBwyD5AkjdAPhkS_d4B3DljyMXBu8AEZAn9ZHR67mW4Q0LXTxjPETxMt6wot_EOdvn6AXkqb3mnMLRRfmxu2_3b6vIOcDG3CknhXnUKggRA6OQUdloEH2LikWcnsghSATNulwItZ1m6KDinb_bsyeQ33GmvAy3WtZVRjeBnIh_q8-UWVzYX4E3Ddb1gBaSY9uFq6VrNgQyfjNqDI7eNa9nva8ksP2ZpK2EgrlKaNVT058shwSrCBEUa2wXG81PIr1cc0kNMqSDLFd4ZBn1JW5ngdCnY1RUHZ86pEpj3Qmw9QerfmpsPJoR7VD2kg\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; Content-Length: 117\r\nE       &amp;lt; Content-Type: application/json\r\nE       &amp;lt; \r\nE       &amp;lt; [{&amp;quot;data&amp;quot;: &amp;quot;103.12.148.105&amp;quot;, &amp;quot;mode&amp;quot;: &amp;quot;primary&amp;quot;, &amp;quot;weight&amp;quot;: 50, &amp;quot;max_fails&amp;quot;: 0, &amp;quot;fail_timeout&amp;quot;: 10, &amp;quot;target_port&amp;quot;: 443}]\r\nE       \r\nE       &amp;gt; HTTP/1.1 307 Temporary Redirect\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:35:08 GMT\r\nE       &amp;gt; Content-Length: 0\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Access-Control-Allow-Origin: *\r\nE       &amp;gt; Location: http://api.p.rtsl.onl/api/protection/v1/origins\r\nE       &amp;gt; Vary: Origin\r\nE       &amp;gt; \r\nE       &amp;lt; POST /api/protection/v1/origins HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; Content-Length: 117\r\nE       &amp;lt; Content-Type: application/json\r\nE       &amp;lt; \r\nE       &amp;lt; [{&amp;quot;data&amp;quot;: &amp;quot;103.12.148.105&amp;quot;, &amp;quot;mode&amp;quot;: &amp;quot;primary&amp;quot;, &amp;quot;weight&amp;quot;: 50, &amp;quot;max_fails&amp;quot;: 0, &amp;quot;fail_timeout&amp;quot;: 10, &amp;quot;target_port&amp;quot;: 443}]\r\nE       \r\nE       &amp;gt; HTTP/1.1 301 Moved Permanently\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:35:08 GMT\r\nE       &amp;gt; Content-Type: text/html\r\nE       &amp;gt; Content-Length: 162\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Location: https://api.p.rtsl.onl/api/protection/v1/origins\r\nE       &amp;gt; \r\nE       &amp;lt;html&amp;gt;\r\nE       &amp;lt;head&amp;gt;&amp;lt;title&amp;gt;301 Moved Permanently&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;\r\nE       &amp;lt;body&amp;gt;\r\nE       &amp;lt;center&amp;gt;&amp;lt;h1&amp;gt;301 Moved Permanently&amp;lt;/h1&amp;gt;&amp;lt;/center&amp;gt;\r\nE       &amp;lt;hr&amp;gt;&amp;lt;center&amp;gt;nginx&amp;lt;/center&amp;gt;\r\nE       &amp;lt;/body&amp;gt;\r\nE       &amp;lt;/html&amp;gt;\r\nE       &amp;lt; GET /api/protection/v1/origins HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; \r\nE       \r\nE       &amp;gt; HTTP/1.1 401 Unauthorized\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:35:08 GMT\r\nE       &amp;gt; Content-Type: application/json\r\nE       &amp;gt; Content-Length: 28\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Access-Control-Allow-Origin: *\r\nE       &amp;gt; Vary: Origin\r\nE       &amp;gt; \r\nE       {&amp;quot;detail&amp;quot;:&amp;quot;Unauthenticated&amp;quot;} \u043e\u0436\u0438\u0434\u0430\u043b\u043e\u0441\u044c -400\n\n..\\api_requests\\request_main.py:48: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;617 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;617 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;464 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;464 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[9999999-404-Resource not found-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[9999999-404-Resource not found-detail-common_token0]&#34;, &#34;duration&#34;: &#34;386 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[9999999-404-Resource not found-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;386 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;561 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;561 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[0-404-Resource not found-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[0-404-Resource not found-detail-common_token0]&#34;, &#34;duration&#34;: &#34;425 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsResourceNegative[0-404-Resource not found-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;425 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins0-400-You must define at least one primary origin-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins0-400-You must define at least one primary origin-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins0-400-You must define at least one primary origin-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[None-400-Field required-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[None-400-Field required-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[None-400-Field required-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins2-400-Invalid IPv4 address.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins2-400-Invalid IPv4 address.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins2-400-Invalid IPv4 address.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins3-400-Invalid IPv4 address.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins3-400-Invalid IPv4 address.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins3-400-Invalid IPv4 address.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins4-400-Invalid IPv4 address.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins4-400-Invalid IPv4 address.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins4-400-Invalid IPv4 address.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins5-400-Invalid IPv4 address.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins5-400-Invalid IPv4 address.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins5-400-Invalid IPv4 address.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins6-400-Invalid IPv4 address.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins6-400-Invalid IPv4 address.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins6-400-Invalid IPv4 address.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins7-400-Invalid IPv4 address.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins7-400-Invalid IPv4 address.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins7-400-Invalid IPv4 address.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins8-400-You must define at least one primary origin-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins8-400-You must define at least one primary origin-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins8-400-You must define at least one primary origin-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins9-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins9-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins9-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins10-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins10-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins10-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins11-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins11-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins11-400-Input should be &#39;primary&#39; or &#39;backup&#39;-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins12-400-Input should be greater than or equal to 1-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins12-400-Input should be greater than or equal to 1-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins12-400-Input should be greater than or equal to 1-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins13-400-Input should be greater than or equal to 1-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins13-400-Input should be greater than or equal to 1-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins13-400-Input should be greater than or equal to 1-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins14-400-Input should be less than or equal to 100-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins14-400-Input should be less than or equal to 100-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins14-400-Input should be less than or equal to 100-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins15-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins15-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins15-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins16-400-Input should be a valid integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins16-400-Input should be a valid integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins16-400-Input should be a valid integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins17-400-Input should be greater than or equal to 0-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins17-400-Input should be greater than or equal to 0-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins17-400-Input should be greater than or equal to 0-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins18-400-Input should be less than or equal to 10000-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins18-400-Input should be less than or equal to 10000-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins18-400-Input should be less than or equal to 10000-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins19-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins19-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins19-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins20-400-Input should be a valid integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins20-400-Input should be a valid integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins20-400-Input should be a valid integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins21-400-Input should be greater than or equal to 1-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins21-400-Input should be greater than or equal to 1-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins21-400-Input should be greater than or equal to 1-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins22-400-Input should be greater than or equal to 1-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins22-400-Input should be greater than or equal to 1-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins22-400-Input should be greater than or equal to 1-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins23-400-Input should be less than or equal to 1800-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins23-400-Input should be less than or equal to 1800-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins23-400-Input should be less than or equal to 1800-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins24-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins24-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins24-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins25-400-Input should be a valid integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins25-400-Input should be a valid integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins25-400-Input should be a valid integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins26-400-Input should be greater than or equal to 0-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins26-400-Input should be greater than or equal to 0-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins26-400-Input should be greater than or equal to 0-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins27-400-Input should be a valid integer, got a number with a fractional part-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins27-400-Input should be a valid integer, got a number with a fractional part-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins27-400-Input should be a valid integer, got a number with a fractional part-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins28-400-Input should be less than or equal to 65535-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins28-400-Input should be less than or equal to 65535-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins28-400-Input should be less than or equal to 65535-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins29-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins29-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins29-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins30-400-Input should be a valid integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins30-400-Input should be a valid integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins30-400-Input should be a valid integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins31-400-Invalid IPv4 address.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins31-400-Invalid IPv4 address.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins31-400-Invalid IPv4 address.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins32-400-You must define at least one primary origin-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins32-400-You must define at least one primary origin-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsNegative[origins32-400-You must define at least one primary origin-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsPositive[common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsPositive[common_token0]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsPositive[common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[None-400-Field required-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[None-400-Field required-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[None-400-Field required-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[9999999-204--detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[9999999-204--detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[9999999-204--detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[0-204--detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[0-204--detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeOrigin[0-204--detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[-404-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[-404-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[-404-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\nhost = &amp;#x27;https://api.p.rtsl.onl&amp;#x27;, create_resource = 22746\ncommon_token = {&amp;#x27;access_token&amp;#x27;: &amp;#x27;eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpb...qMKBIovdwtMd9YaKISS9kim8aLwhUTNW_lv_2ljCoKg61wHfV-Zie_pORVhkA&amp;#x27;, &amp;#x27;token_type&amp;#x27;: &amp;#x27;Bearer&amp;#x27;, &amp;#x27;expires_in&amp;#x27;: 900, &amp;#x27;scope&amp;#x27;: &amp;#x27;&amp;#x27;}\nres_id = &amp;#x27;&amp;#x27;, status_code = 404\nexpected_result = &amp;#x27;Input should be a valid integer, unable to parse string as an integer&amp;#x27;\nresponse_place = &amp;#x27;detail&amp;#x27;\n\n    @pytest.mark.parametrize(&amp;quot;common_token&amp;quot;, [common_user], indirect=True)\n    @pytest.mark.parametrize(\n        &amp;quot;res_id,status_code,expected_result,response_place&amp;quot;,\n        [\n            pytest.param(&amp;quot;&amp;quot;, 404, &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;, &amp;quot;detail&amp;quot; ,marks=pytest.mark.xfail(reason=&amp;quot;\u0441\u0442\u0440\u0430\u043d\u043d\u044b\u0439 \u0440\u0435\u0434\u0438\u0440\u0435\u043a\u0442&amp;quot;)),\n            (\n                &amp;quot;sdf&amp;quot;,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (\n                None,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (\n                9999999,\n                404,\n                &amp;quot;Resource not found&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),  # ???????  You must leave at least one primary origin\n            (\n                9999999999999999999999999999999999999999999999999999999999999999999999999999999999,\n                400,\n                &amp;quot;Undefined error occurred.&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (\n                123.2,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),  # ???\n            (\n                0,\n                404,\n                &amp;quot;Resource not found&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),  #  You must leave at least one primary origin\n        ],\n    )\n    def test_deleteOriginsNegativeResourse(\n        host,\n        create_resource,\n        common_token,\n        res_id,\n        status_code,\n        expected_result,\n        response_place,\n    ):\n        resource_id = create_resource\n    \n        origin = Origin(host, common_token[&amp;quot;access_token&amp;quot;], resource_id=resource_id)\n    \n        response = origin.GetOrigins()\n        assert response.status_code == 200\n        or_id = response.json()[0][&amp;quot;id&amp;quot;]\n    \n        origin = Origin(host, common_token[&amp;quot;access_token&amp;quot;], resource_id=res_id)\n        response = origin.DeleteOrigins(params={&amp;quot;id&amp;quot;: or_id})\n&amp;gt;       origin.Check(response, status_code, expected_result)\n\ntest_deleteOrigins.py:133: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = &amp;lt;api_autotest.api_tests.negative_tests.api_requests.origins.Origin object at 0x00000234875D6030&amp;gt;\nresponse = &amp;lt;Response [405]&amp;gt;, expected_code = 404\nexpected_response = &amp;#x27;Input should be a valid integer, unable to parse string as an integer&amp;#x27;\n\n    def Check(self, response, expected_code, expected_response ):\n    \n&amp;gt;       assert response.status_code == expected_code, (\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                &amp;quot;\u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u0441\u0442\u0430\u0442\u0443\u0441 \u043a\u043e\u0434\u0435, \u043f\u0440\u0438\u0448\u043b\u043e - &amp;quot;\n                + str(response.status_code)\n                + str(dump.dump_all(response).decode(&amp;quot;utf-8&amp;quot;))\n                + &amp;quot; \u043e\u0436\u0438\u0434\u0430\u043b\u043e\u0441\u044c -&amp;quot;\n                + str(expected_code)\n        )\nE       AssertionError: \u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u0441\u0442\u0430\u0442\u0443\u0441 \u043a\u043e\u0434\u0435, \u043f\u0440\u0438\u0448\u043b\u043e - 405&amp;lt; DELETE /api/protection/v1//origins/?id=21816 HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Authorization: Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiY2xpZW50VHlwZSI6Im5vcm1hbC11c2VyIiwiY2xpZW50X2lkIjoiU29sYXJDbG91ZCIsImVtYWlsIjoidGVzdC11c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzgwNDg3NDA3LCJmaXJzdE5hbWUiOiIiLCJoYXNGcmVlVGFyaWZmIjpmYWxzZSwiaWF0IjoxNzgwNDg2NTA3LCJpZCI6IjgzZWY1NTdiLTI3YzktNDA0OS04NTU4LTk1YjFkMGRmMTcwZiIsImlzQWRtaW4iOmZhbHNlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjpmYWxzZSwiaXNNYWluT3JnYW5pemF0aW9uIjp0cnVlLCJpc1VzZXJUeXBlQWNjZXB0ZWQiOnRydWUsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi83ZGE2MmQxYS1jMzk1LTRjODctYWZjNC0wNDQyZTI4Mzg4OWEiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc4MDQ4NjUwNywibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnsiQW50aUREb1MiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9LCJCb3RTaGllbGQiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9LCJXQUYiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9fSwic3ViIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwidGFnIjoiIiwidGFyaWZmUGxhblR5cGUiOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.IEE_eAm-1ZUU1INSc375shkBbaGBwyD5AkjdAPhkS_d4B3DljyMXBu8AEZAn9ZHR67mW4Q0LXTxjPETxMt6wot_EOdvn6AXkqb3mnMLRRfmxu2_3b6vIOcDG3CknhXnUKggRA6OQUdloEH2LikWcnsghSATNulwItZ1m6KDinb_bsyeQ33GmvAy3WtZVRjeBnIh_q8-UWVzYX4E3Ddb1gBaSY9uFq6VrNgQyfjNqDI7eNa9nva8ksP2ZpK2EgrlKaNVT058shwSrCBEUa2wXG81PIr1cc0kNMqSDLFd4ZBn1JW5ngdCnY1RUHZ86pEpj3Qmw9QerfmpsPJoR7VD2kg\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; Content-Length: 0\r\nE       &amp;lt; \r\nE       \r\nE       &amp;gt; HTTP/1.1 307 Temporary Redirect\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:36:58 GMT\r\nE       &amp;gt; Content-Length: 0\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Access-Control-Allow-Origin: *\r\nE       &amp;gt; Location: http://api.p.rtsl.onl/api/protection/v1/origins?id=21816\r\nE       &amp;gt; Vary: Origin\r\nE       &amp;gt; \r\nE       &amp;lt; DELETE /api/protection/v1/origins?id=21816 HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; Content-Length: 0\r\nE       &amp;lt; \r\nE       \r\nE       &amp;gt; HTTP/1.1 301 Moved Permanently\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:36:58 GMT\r\nE       &amp;gt; Content-Type: text/html\r\nE       &amp;gt; Content-Length: 162\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Location: https://api.p.rtsl.onl/api/protection/v1/origins?id=21816\r\nE       &amp;gt; \r\nE       &amp;lt;html&amp;gt;\r\nE       &amp;lt;head&amp;gt;&amp;lt;title&amp;gt;301 Moved Permanently&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;\r\nE       &amp;lt;body&amp;gt;\r\nE       &amp;lt;center&amp;gt;&amp;lt;h1&amp;gt;301 Moved Permanently&amp;lt;/h1&amp;gt;&amp;lt;/center&amp;gt;\r\nE       &amp;lt;hr&amp;gt;&amp;lt;center&amp;gt;nginx&amp;lt;/center&amp;gt;\r\nE       &amp;lt;/body&amp;gt;\r\nE       &amp;lt;/html&amp;gt;\r\nE       &amp;lt; DELETE /api/protection/v1/origins?id=21816 HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; \r\nE       \r\nE       &amp;gt; HTTP/1.1 405 Method Not Allowed\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:36:58 GMT\r\nE       &amp;gt; Content-Type: application/json\r\nE       &amp;gt; Content-Length: 31\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Access-Control-Allow-Origin: *\r\nE       &amp;gt; Allow: POST\r\nE       &amp;gt; Vary: Origin\r\nE       &amp;gt; \r\nE       {&amp;quot;detail&amp;quot;:&amp;quot;Method Not Allowed&amp;quot;} \u043e\u0436\u0438\u0434\u0430\u043b\u043e\u0441\u044c -404\n\n..\\api_requests\\request_main.py:48: AssertionError\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[9999999-404-Resource not found-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[9999999-404-Resource not found-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[9999999-404-Resource not found-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[0-404-Resource not found-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[0-404-Resource not found-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsNegativeResourse[0-404-Resource not found-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsPositive[common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsPositive[common_token0]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsPositive[common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;510 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;510 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\nhost = &amp;#x27;https://api.p.rtsl.onl&amp;#x27;\ncommon_token = {&amp;#x27;access_token&amp;#x27;: &amp;#x27;eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpb...qMKBIovdwtMd9YaKISS9kim8aLwhUTNW_lv_2ljCoKg61wHfV-Zie_pORVhkA&amp;#x27;, &amp;#x27;token_type&amp;#x27;: &amp;#x27;Bearer&amp;#x27;, &amp;#x27;expires_in&amp;#x27;: 900, &amp;#x27;scope&amp;#x27;: &amp;#x27;&amp;#x27;}\nresource_id = &amp;#x27;&amp;#x27;, status_code = 400\nexpected_result = &amp;#x27;Input should be a valid integer, unable to parse string as an integer&amp;#x27;\nresponse_place = &amp;#x27;detail&amp;#x27;\n\n    @pytest.mark.parametrize(&amp;quot;common_token&amp;quot;, [common_user], indirect=True)\n    @pytest.mark.parametrize(\n        &amp;quot;resource_id,status_code,expected_result,response_place&amp;quot;,\n        [\n            pytest.param(&amp;quot;&amp;quot;, 400, &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;, &amp;quot;detail&amp;quot;,marks=pytest.mark.xfail(reason=&amp;quot;\u0441\u0442\u0440\u0430\u043d\u043d\u044b\u0439 \u0440\u0435\u0434\u0438\u0440\u0435\u043a\u0442&amp;quot;)),\n            (\n                &amp;quot;sdf&amp;quot;,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (\n                None,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (9999999, 404, &amp;quot;Resource not found&amp;quot;, &amp;quot;detail&amp;quot;),  # \u043f\u0440\u0438\u0445\u043e\u0434\u0438\u0442 200\n            (\n                9999999999999999999999999999999999999999999999999999999999999999999999999999999999,\n                400,\n                &amp;quot;Undefined error occurred.&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (\n                123.2,\n                400,\n                &amp;quot;Input should be a valid integer, unable to parse string as an integer&amp;quot;,\n                &amp;quot;detail&amp;quot;,\n            ),\n            (0, 404, &amp;quot;Resource not found&amp;quot;, &amp;quot;detail&amp;quot;),  # \u043f\u0440\u0438\u0445\u043e\u0434\u0438\u0442 200\n        ],\n    )\n    def test_getOriginsNegative(\n        host, common_token, resource_id, status_code, expected_result, response_place\n    ):\n        origin = Origin(host, common_token[&amp;quot;access_token&amp;quot;], resource_id=resource_id)\n        response = origin.GetOrigins()\n&amp;gt;       origin.Check(response, status_code, expected_result)\n\ntest_getOrigins.py:55: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = &amp;lt;api_autotest.api_tests.negative_tests.api_requests.origins.Origin object at 0x00000234879EC9B0&amp;gt;\nresponse = &amp;lt;Response [401]&amp;gt;, expected_code = 400\nexpected_response = &amp;#x27;Input should be a valid integer, unable to parse string as an integer&amp;#x27;\n\n    def Check(self, response, expected_code, expected_response ):\n    \n&amp;gt;       assert response.status_code == expected_code, (\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                &amp;quot;\u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u0441\u0442\u0430\u0442\u0443\u0441 \u043a\u043e\u0434\u0435, \u043f\u0440\u0438\u0448\u043b\u043e - &amp;quot;\n                + str(response.status_code)\n                + str(dump.dump_all(response).decode(&amp;quot;utf-8&amp;quot;))\n                + &amp;quot; \u043e\u0436\u0438\u0434\u0430\u043b\u043e\u0441\u044c -&amp;quot;\n                + str(expected_code)\n        )\nE       AssertionError: \u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u0441\u0442\u0430\u0442\u0443\u0441 \u043a\u043e\u0434\u0435, \u043f\u0440\u0438\u0448\u043b\u043e - 401&amp;lt; GET /api/protection/v1//origins/ HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Authorization: Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiY2xpZW50VHlwZSI6Im5vcm1hbC11c2VyIiwiY2xpZW50X2lkIjoiU29sYXJDbG91ZCIsImVtYWlsIjoidGVzdC11c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzgwNDg3NDA3LCJmaXJzdE5hbWUiOiIiLCJoYXNGcmVlVGFyaWZmIjpmYWxzZSwiaWF0IjoxNzgwNDg2NTA3LCJpZCI6IjgzZWY1NTdiLTI3YzktNDA0OS04NTU4LTk1YjFkMGRmMTcwZiIsImlzQWRtaW4iOmZhbHNlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjpmYWxzZSwiaXNNYWluT3JnYW5pemF0aW9uIjp0cnVlLCJpc1VzZXJUeXBlQWNjZXB0ZWQiOnRydWUsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi83ZGE2MmQxYS1jMzk1LTRjODctYWZjNC0wNDQyZTI4Mzg4OWEiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc4MDQ4NjUwNywibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnsiQW50aUREb1MiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9LCJCb3RTaGllbGQiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9LCJXQUYiOnsiaXNEaXNhYmxlZCI6ZmFsc2V9fSwic3ViIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwidGFnIjoiIiwidGFyaWZmUGxhblR5cGUiOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.IEE_eAm-1ZUU1INSc375shkBbaGBwyD5AkjdAPhkS_d4B3DljyMXBu8AEZAn9ZHR67mW4Q0LXTxjPETxMt6wot_EOdvn6AXkqb3mnMLRRfmxu2_3b6vIOcDG3CknhXnUKggRA6OQUdloEH2LikWcnsghSATNulwItZ1m6KDinb_bsyeQ33GmvAy3WtZVRjeBnIh_q8-UWVzYX4E3Ddb1gBaSY9uFq6VrNgQyfjNqDI7eNa9nva8ksP2ZpK2EgrlKaNVT058shwSrCBEUa2wXG81PIr1cc0kNMqSDLFd4ZBn1JW5ngdCnY1RUHZ86pEpj3Qmw9QerfmpsPJoR7VD2kg\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; \r\nE       \r\nE       &amp;gt; HTTP/1.1 307 Temporary Redirect\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:37:22 GMT\r\nE       &amp;gt; Content-Length: 0\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Access-Control-Allow-Origin: *\r\nE       &amp;gt; Location: http://api.p.rtsl.onl/api/protection/v1/origins\r\nE       &amp;gt; Vary: Origin\r\nE       &amp;gt; \r\nE       &amp;lt; GET /api/protection/v1/origins HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; \r\nE       \r\nE       &amp;gt; HTTP/1.1 301 Moved Permanently\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:37:22 GMT\r\nE       &amp;gt; Content-Type: text/html\r\nE       &amp;gt; Content-Length: 162\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Location: https://api.p.rtsl.onl/api/protection/v1/origins\r\nE       &amp;gt; \r\nE       &amp;lt;html&amp;gt;\r\nE       &amp;lt;head&amp;gt;&amp;lt;title&amp;gt;301 Moved Permanently&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;\r\nE       &amp;lt;body&amp;gt;\r\nE       &amp;lt;center&amp;gt;&amp;lt;h1&amp;gt;301 Moved Permanently&amp;lt;/h1&amp;gt;&amp;lt;/center&amp;gt;\r\nE       &amp;lt;hr&amp;gt;&amp;lt;center&amp;gt;nginx&amp;lt;/center&amp;gt;\r\nE       &amp;lt;/body&amp;gt;\r\nE       &amp;lt;/html&amp;gt;\r\nE       &amp;lt; GET /api/protection/v1/origins HTTP/1.1\r\nE       &amp;lt; Host: api.p.rtsl.onl\r\nE       &amp;lt; User-Agent: python-requests/2.32.5\r\nE       &amp;lt; Accept-Encoding: gzip, deflate\r\nE       &amp;lt; Accept: */*\r\nE       &amp;lt; Connection: keep-alive\r\nE       &amp;lt; Cache-Control: no-store\r\nE       &amp;lt; \r\nE       \r\nE       &amp;gt; HTTP/1.1 401 Unauthorized\r\nE       &amp;gt; Server: nginx\r\nE       &amp;gt; Date: Wed, 03 Jun 2026 11:37:22 GMT\r\nE       &amp;gt; Content-Type: application/json\r\nE       &amp;gt; Content-Length: 28\r\nE       &amp;gt; Connection: keep-alive\r\nE       &amp;gt; Access-Control-Allow-Origin: *\r\nE       &amp;gt; Vary: Origin\r\nE       &amp;gt; \r\nE       {&amp;quot;detail&amp;quot;:&amp;quot;Unauthenticated&amp;quot;} \u043e\u0436\u0438\u0434\u0430\u043b\u043e\u0441\u044c -400\n\n..\\api_requests\\request_main.py:48: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;372 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[sdf-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;372 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;387 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[None-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;387 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[9999999-404-Resource not found-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[9999999-404-Resource not found-detail-common_token0]&#34;, &#34;duration&#34;: &#34;392 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[9999999-404-Resource not found-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;392 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[9999999999999999999999999999999999999999999999999999999999999999999999999999999999-400-Undefined error occurred.-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&#34;, &#34;duration&#34;: &#34;387 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[123.2-400-Input should be a valid integer, unable to parse string as an integer-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;387 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[0-404-Resource not found-detail-common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[0-404-Resource not found-detail-common_token0]&#34;, &#34;duration&#34;: &#34;391 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsNegative[0-404-Resource not found-detail-common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;391 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\nerror: string indices must be integers, not &amp;#x27;str&amp;#x27;\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsPositive[common_token0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsPositive[common_token0]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsPositive[common_token0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n---------------------------- Captured stdout setup -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 WebProtection\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 Resource\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[dfssdf]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[dfssdf]&#34;, &#34;duration&#34;: &#34;395 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[dfssdf]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;395 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[]&#34;, &#34;duration&#34;: &#34;384 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;384 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&#34;, &#34;duration&#34;: &#34;408 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;408 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&#34;, &#34;duration&#34;: &#34;389 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_createOrigins.py::test_createOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;389 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[dfssdf]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[dfssdf]&#34;, &#34;duration&#34;: &#34;426 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[dfssdf]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;426 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[]&#34;, &#34;duration&#34;: &#34;386 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;386 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&#34;, &#34;duration&#34;: &#34;378 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;378 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&#34;, &#34;duration&#34;: &#34;390 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_deleteOrigins.py::test_deleteOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;390 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[dfssdf]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[dfssdf]&#34;, &#34;duration&#34;: &#34;413 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[dfssdf]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;413 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[]&#34;, &#34;duration&#34;: &#34;391 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;391 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&#34;, &#34;duration&#34;: &#34;384 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJ0ZXN0LXVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTU1ODk3NDEsImZpcnN0TmFtZSI6IiIsImhhc0ZyZWVUYXJpZmYiOmZhbHNlLCJpYXQiOjE3NTU1ODg4NDEsImlkIjoiODNlZjU1N2ItMjdjOS00MDQ5LTg1NTgtOTViMWQwZGYxNzBmIiwiaXNBZG1pbiI6ZmFsc2UsImlzRGVsZXRlZCI6ZmFsc2UsImlzR2xvYmFsQWRtaW4iOmZhbHNlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6Ly9pYW0ucC5ydHNsLm9ubCIsImp0aSI6ImFkbWluLzA5YjVhNDNmLTRiZjAtNGVlZi05MWFkLWFjMTA5YjgyZDI2YSIsImxhc3ROYW1lIjoiIiwibmJmIjoxNzU1NTg4ODQxLCJub25jZSI6IiIsIm9yZ2FuaXphdGlvbklkIjoiM2I4MWY5YjYtODAyYS00ZGM4LTg1ODktMDJkNDc0Y2Q2YzU3Iiwic2NvcGUiOiIiLCJzZXJ2aWNlcyI6eyJBbnRpRERvUyI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIkJvdFNoaWVsZCI6eyJpc0Rpc2FibGVkIjpmYWxzZX0sIldBRiI6eyJpc0Rpc2FibGVkIjpmYWxzZX19LCJzdWIiOiI4M2VmNTU3Yi0yN2M5LTQwNDktODU1OC05NWIxZDBkZjE3MGYiLCJ0YWciOiIiLCJ0b2tlblR5cGUiOiJhY2Nlc3MtdG9rZW4iLCJ1c2VyVHlwZSI6ImluZGl2aWR1YWwifQ.oVPbe30bPoP5JL3eeEFsFy6iNc4cF7786t7oyX7iOmK4gtp7UOJbOjK-oUL0mLrx1CEPLkmmJpYGRLZ0UJVVNeWQdEhhiLMKZ-NhOBr4aHpxKzByjFaAMm0X-btuO_kAnTA8tfbRO1DnPvjtzUipHI7Tt8XYl-EGHjU8hUOr0JA1tnPhNeX7PDePtILb71eGECc4iCqjitE94Dzcto5XplHist3__EUq1Tp8AJzUANtAfZgRK9E_8t6ZrXXjdGcp1nVU5pS3HcuWsVJfGiyN3TmUOwMM8CA_42EQE3zO7drCNCWLvipXIFP_2sLOt59fuz06r1ZBuKlBAnnqrKCo7g]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;384 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}], &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&#34;, &#34;duration&#34;: &#34;388 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_autotest/api_tests/negative_tests/origin_tests/test_getOrigins.py::test_getOriginsWithTokens[eyJhbGciOiJSUzI1NiIsImtpZCI6IkpXVC1Tb2xhckNsb3VkIiwidHlwIjoiSldUIn0.eyJhZHZhbmNlZCI6dHJ1ZSwiYXVkIjpbIlNvbGFyQ2xvdWQiXSwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsImV4cCI6MTc1NTU5MTY0NiwiZmlyc3ROYW1lIjoiIiwiaGFzRnJlZVRhcmlmZiI6ZmFsc2UsImlhdCI6MTc1NTU5MDc0NiwiaWQiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJpc0FkbWluIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJpc0dsb2JhbEFkbWluIjp0cnVlLCJpc01haW5Pcmdhbml6YXRpb24iOnRydWUsImlzVXNlclR5cGVBY2NlcHRlZCI6ZmFsc2UsImlzcyI6Imh0dHBzOi8vaWFtLnAucnRzbC5vbmwiLCJqdGkiOiJhZG1pbi9iYTdiNjE3OS02N2QyLTQ0YzQtOGQxNy1jNTBhYTRjOWVmZDgiLCJsYXN0TmFtZSI6IiIsIm5iZiI6MTc1NTU5MDc0Niwibm9uY2UiOiIiLCJvcmdhbml6YXRpb25JZCI6IjNiODFmOWI2LTgwMmEtNGRjOC04NTg5LTAyZDQ3NGNkNmM1NyIsInNjb3BlIjoiIiwic2VydmljZXMiOnt9LCJzdWIiOiJhZWM5YzI2Yi1jOTc0LTRmZDItOGJjYi1mMThmMDIyYjRmOTIiLCJ0YWciOiJzdGFmZiIsInRva2VuVHlwZSI6ImFjY2Vzcy10b2tlbiIsInVzZXJUeXBlIjoiIn0.S02P-FInD1DgZZmStNuDEZHQLJMK9U-P2MQqiH2dC0rhLJ9I4Eo6ChR6NjgH-ILnsF4NtbKVRqgHnZs_EGJubPKINXV_pnrAZY-S9xAplEMe1YNPoxsyXGPdcSG2fcu6qfudAULF0lxzZE2WcnQLk3LIqSf-uZ6phX9HIPfsXlgrTHbzNieNX9LQeccoQRieHuDzttUACuZm45gj6E3-nap6z39ixnZktIF52S2D8izV2PaIyNBgON-dtSuCDBQNtckbHLRndaOvSDot9wX-16puXepHaTnP_9gJWfT_6NGpZfBcL_E908-wAHasLWVyvVvaC-we8UI1FyMClKKnnQ]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;388 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;[gw0] win32 -- Python 3.13.7 C:\\Users\\redconst\\PycharmProjects\\AutoTests\\.venv\\Scripts\\python.exe\n\n----------------------------- Captured stdout call -----------------------------\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 origins\n&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > td')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > td')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+</html>
